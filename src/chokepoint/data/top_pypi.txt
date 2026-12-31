@@ -1,4 +1,6 @@
 # Popular PyPI projects used as typosquat targets. Normalised per PEP 503.
+# Lines starting with '!' are real projects that sit one edit away from a
+# popular name (jinja / jinja2). They are never flagged and never targets.
 boto3
 botocore
 urllib3
@@ -227,3 +229,60 @@ markdown
 jsonpickle
 dill
 cloudpickle
+# Widely used names that were missing, AI/ML first: these are what typosquat
+# campaigns against ML teams copy.
+psycopg
+psycopg-binary
+pytorch-lightning
+lightning
+torchmetrics
+timm
+einops
+xformers
+bitsandbytes
+deepspeed
+vllm
+flash-attn
+optimum
+evaluate
+sentencepiece
+onnxruntime-gpu
+openai-whisper
+faster-whisper
+langchain-openai
+langchain-anthropic
+langchain-text-splitters
+langgraph
+langsmith
+llama-index
+llama-index-core
+litellm
+ollama
+mistralai
+google-generativeai
+google-genai
+chromadb
+faiss-cpu
+faiss-gpu
+qdrant-client
+pinecone-client
+weaviate-client
+pymilvus
+optuna
+hydra-core
+omegaconf
+albumentations
+kornia
+scikit-image
+imageio
+numba
+llvmlite
+cython
+jupyterlab
+ipywidgets
+opencv-contrib-python
+pydantic-settings
+loguru
+# Legitimate near-neighbours of popular names
+!jinja
+!scrypt

@@ -1,4 +1,6 @@
 # Popular npm packages used as typosquat targets.
+# Lines starting with '!' are real packages that sit one edit away from a
+# popular name. They are never flagged and never targets.
 lodash
 react
 react-dom
@@ -118,3 +120,32 @@ onnxruntime-node
 @tensorflow/tfjs
 @tensorflow/tfjs-node
 brain.js
+# Widely used names that were missing, AI/ML first.
+@langchain/core
+@langchain/openai
+@ai-sdk/openai
+@modelcontextprotocol/sdk
+@google/generative-ai
+@huggingface/transformers
+@xenova/transformers
+@pinecone-database/pinecone
+@mistralai/mistralai
+ollama
+cohere-ai
+groq-sdk
+replicate
+@types/node
+@types/react
+@prisma/client
+prisma
+@tanstack/react-query
+@vitejs/plugin-react
+react-native
+vitest
+preact
+enquirer
+nodemailer
+graphql
+framer-motion
+socket.io-client
+chart.js
