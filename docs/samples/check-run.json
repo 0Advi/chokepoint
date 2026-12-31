@@ -1,0 +1,135 @@
+{
+  "name": "Chokepoint supply-chain scan",
+  "conclusion": "failure",
+  "title": "16 finding(s), worst: critical",
+  "annotations": [
+    {
+      "path": "requirements.txt",
+      "start_line": 5,
+      "end_line": 5,
+      "annotation_level": "failure",
+      "title": "CRITICAL: dep.known-malicious",
+      "message": "torchtriton@2.0.0 is a known malicious or compromised release: dependency-confusion package served to PyTorch nightly installs (Dec 2022)\n\nFix: Remove it, rotate any credentials on machines that installed it, and check for persistence."
+    },
+    {
+      "path": "models/legacy_classifier.pkl",
+      "start_line": 1,
+      "end_line": 1,
+      "annotation_level": "failure",
+      "title": "CRITICAL: model.pickle-dangerous-import",
+      "message": "Pickle imports code-execution capable callables: posix.system (called during load: posix.system)\n\nFix: Do not load this file. Loading a pickle runs these calls with your privileges. Store weights as safetensors, or load with torch.load(..., weights_only=True) and only from sources you trust."
+    },
+    {
+      "path": "models/sentiment.pt",
+      "start_line": 1,
+      "end_line": 1,
+      "annotation_level": "failure",
+      "title": "CRITICAL: model.pickle-dangerous-import",
+      "message": "Pickle imports code-execution capable callables: posix.system (called during load: posix.system)\n\nFix: Do not load this file. Loading a pickle runs these calls with your privileges. Store weights as safetensors, or load with torch.load(..., weights_only=True) and only from sources you trust."
+    },
+    {
+      "path": "models/tokenizer.safetensors",
+      "start_line": 1,
+      "end_line": 1,
+      "annotation_level": "failure",
+      "title": "CRITICAL: model.pickle-dangerous-import",
+      "message": "Pickle imports code-execution capable callables: posix.system (called during load: posix.system)\n\nFix: Do not load this file. Loading a pickle runs these calls with your privileges. Store weights as safetensors, or load with torch.load(..., weights_only=True) and only from sources you trust."
+    },
+    {
+      "path": "app/llm.py",
+      "start_line": 1,
+      "end_line": 1,
+      "annotation_level": "failure",
+      "title": "CRITICAL: secret.openai-api-key",
+      "message": "OpenAI API key\n\nFix: Revoke this credential at the provider now, then remove it from git history; deleting the line is not enough."
+    },
+    {
+      "path": "app/settings.py",
+      "start_line": 4,
+      "end_line": 4,
+      "annotation_level": "failure",
+      "title": "CRITICAL: secret.github-token",
+      "message": "GitHub token (checksum verified)\n\nFix: Revoke this credential at the provider now, then remove it from git history; deleting the line is not enough."
+    },
+    {
+      "path": "app/settings.py",
+      "start_line": 6,
+      "end_line": 6,
+      "annotation_level": "failure",
+      "title": "CRITICAL: secret.aws-secret-access-key",
+      "message": "AWS secret access key\n\nFix: Revoke this credential at the provider now, then remove it from git history; deleting the line is not enough."
+    },
+    {
+      "path": "requirements.txt",
+      "start_line": 4,
+      "end_line": 4,
+      "annotation_level": "failure",
+      "title": "HIGH: dep.typosquat",
+      "message": "'reqeusts' looks like a typosquat of the popular package 'requests'\n\nFix: Fix the name if it is a typo. Otherwise confirm the publisher before installing."
+    },
+    {
+      "path": "web/package.json",
+      "start_line": 4,
+      "end_line": 4,
+      "annotation_level": "failure",
+      "title": "HIGH: dep.install-script",
+      "message": "'postinstall' script downloads or evaluates code at install time\n\nFix: Install hooks run on every developer laptop and CI runner. Move this into an explicit build step."
+    },
+    {
+      "path": "web/package.json",
+      "start_line": 9,
+      "end_line": 9,
+      "annotation_level": "failure",
+      "title": "HIGH: dep.typosquat",
+      "message": "'lodahs' looks like a typosquat of the popular package 'lodash'\n\nFix: Fix the name if it is a typo. Otherwise confirm the publisher before installing."
+    },
+    {
+      "path": "models/augment.keras",
+      "start_line": 1,
+      "end_line": 1,
+      "annotation_level": "failure",
+      "title": "HIGH: model.keras-lambda-layer",
+      "message": "Keras model contains 1 Lambda layer(s), which store Python bytecode that runs on load when safe_mode is off\n\nFix: Replace Lambda layers with registered custom layers, and keep keras.models.load_model(safe_mode=True)."
+    },
+    {
+      "path": "models/tokenizer.safetensors",
+      "start_line": 1,
+      "end_line": 1,
+      "annotation_level": "failure",
+      "title": "HIGH: model.extension-mismatch",
+      "message": "File is named .safetensors but its bytes are pickle, not safetensors\n\nFix: Loaders that sniff content may treat this as a pickle. Regenerate the file with safetensors."
+    },
+    {
+      "path": "app/settings.py",
+      "start_line": 5,
+      "end_line": 5,
+      "annotation_level": "failure",
+      "title": "HIGH: secret.aws-access-key-id",
+      "message": "AWS access key ID\n\nFix: Revoke this credential at the provider now, then remove it from git history; deleting the line is not enough."
+    },
+    {
+      "path": "requirements.txt",
+      "start_line": 3,
+      "end_line": 3,
+      "annotation_level": "warning",
+      "title": "MEDIUM: dep.extra-index",
+      "message": "Extra package index configured; pip picks the highest version across all indexes, which is how dependency-confusion attacks land\n\nFix: Use a single index that proxies PyPI, or pin hashes with --require-hashes."
+    },
+    {
+      "path": "requirements.txt",
+      "start_line": 7,
+      "end_line": 7,
+      "annotation_level": "warning",
+      "title": "MEDIUM: dep.unpinned-vcs",
+      "message": "tokenizer-utils comes from a git ref that is not a commit hash, so its contents can change under you\n\nFix: Pin to a full 40-character commit SHA."
+    },
+    {
+      "path": "requirements.txt",
+      "start_line": 6,
+      "end_line": 6,
+      "annotation_level": "notice",
+      "title": "LOW: dep.unpinned",
+      "message": "transformers is not pinned to an exact version (>=4)\n\nFix: Pin exact versions, or commit a lockfile with hashes."
+    }
+  ]
+}

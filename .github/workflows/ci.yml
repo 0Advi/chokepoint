@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install
+        run: pip install -e ".[app,dev]" numpy
+      - name: Lint
+        run: |
+          ruff check src tests benchmarks demo
+          ruff format --check src tests benchmarks demo
+      - name: Test
+        run: pytest -q
+      - name: Benchmark smoke run
+        if: matrix.python == '3.12'
+        run: python -m benchmarks.run > /dev/null
+
+  dogfood:
+    # Chokepoint scans its own repository. The detector sources contain the
+    # patterns they look for, so this also guards against self-inflicted false positives.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install .
+      - run: chokepoint scan . --fail-on high
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t chokepoint .

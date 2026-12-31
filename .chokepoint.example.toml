@@ -1,0 +1,10 @@
+# Copy to .chokepoint.toml at your repository root.
+[chokepoint]
+# Fail the check run at or above this severity: critical, high, medium or low.
+fail_on = "high"
+# Look up pinned dependencies in OSV.dev (needs outbound HTTPS from the App host).
+osv = true
+# Glob patterns that are never scanned.
+ignore_paths = ["tests/fixtures/*", "docs/*"]
+# Rule ids to switch off entirely.
+disable_rules = ["dep.unpinned"]

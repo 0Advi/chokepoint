@@ -1,0 +1,20 @@
+{
+  "_comment": "A small offline sample of publicly reported malicious or compromised releases. OSV (MAL-* advisories) is the source of truth when --osv is on. '*' means every version.",
+  "pypi": {
+    "torchtriton": {"versions": ["*"], "note": "dependency-confusion package served to PyTorch nightly installs (Dec 2022)"},
+    "colourama": {"versions": ["*"], "note": "typosquat of colorama that hijacked clipboard crypto addresses (2018)"},
+    "jeilyfish": {"versions": ["*"], "note": "typosquat of jellyfish that stole SSH and GPG keys (2019)"},
+    "python3-dateutil": {"versions": ["*"], "note": "typosquat of python-dateutil carrying the jeIlyfish payload (2019)"},
+    "urlib3": {"versions": ["*"], "note": "typosquat of urllib3 (2017)"},
+    "setup-tools": {"versions": ["*"], "note": "typosquat of setuptools (2017)"},
+    "acqusition": {"versions": ["*"], "note": "typosquat of acquisition (2017)"},
+    "ultralytics": {"versions": ["8.3.41", "8.3.42"], "note": "compromised releases that installed a cryptominer (Dec 2024)"}
+  },
+  "npm": {
+    "crossenv": {"versions": ["*"], "note": "typosquat of cross-env that exfiltrated environment variables (2017)"},
+    "flatmap-stream": {"versions": ["*"], "note": "malicious dependency injected into event-stream (2018)"},
+    "event-stream": {"versions": ["3.3.6"], "note": "release that pulled in flatmap-stream (2018)"},
+    "eslint-scope": {"versions": ["3.7.2"], "note": "compromised release that stole npm tokens (2018)"},
+    "ua-parser-js": {"versions": ["0.7.29", "0.8.0", "1.0.0"], "note": "hijacked releases with a cryptominer and password stealer (2021)"}
+  }
+}

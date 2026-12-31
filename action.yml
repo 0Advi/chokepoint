@@ -1,0 +1,37 @@
+# Use Chokepoint as a plain GitHub Action when you do not want to host the App.
+name: Chokepoint supply-chain scan
+description: Flag leaked secrets, risky dependencies and unsafe model files in a pull request.
+branding:
+  icon: shield
+  color: red
+inputs:
+  fail-on:
+    description: Fail at or above this severity (critical, high, medium, low)
+    default: high
+  osv:
+    description: Look up pinned dependencies in OSV.dev
+    default: "false"
+outputs:
+  sarif:
+    description: Path to the SARIF report
+    value: chokepoint.sarif
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+    - shell: bash
+      run: pip install "${{ github.action_path }}"
+    - shell: bash
+      env:
+        BASE_REF: ${{ github.event.pull_request.base.sha }}
+        FAIL_ON: ${{ inputs.fail-on }}
+        USE_OSV: ${{ inputs.osv }}
+      run: |
+        args=(scan . --fail-on "$FAIL_ON")
+        [ -n "$BASE_REF" ] && args+=(--diff "$BASE_REF")
+        [ "$USE_OSV" = "true" ] && args+=(--osv)
+        chokepoint "${args[@]}" --format sarif -o chokepoint.sarif || status=$?
+        chokepoint "${args[@]}" --format markdown -o "$GITHUB_STEP_SUMMARY" || true
+        exit ${status:-0}

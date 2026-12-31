@@ -1,0 +1,14 @@
+# GitHub App manifest: used by the one-click registration flow in docs/github-app-setup.md.
+name: Chokepoint
+url: https://github.com/0Advi/chokepoint
+description: Flags leaked secrets, risky dependencies and unsafe AI model files in pull requests.
+hook_attributes:
+  url: https://YOUR-DEPLOYMENT.example/webhook
+public: false
+default_events:
+  - pull_request
+default_permissions:
+  checks: write          # create and complete the check run
+  contents: read         # read changed files at the PR head
+  pull_requests: write   # list PR files and post the one summary comment
+  metadata: read
