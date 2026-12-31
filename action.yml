@@ -1,4 +1,11 @@
 # Use Chokepoint as a plain GitHub Action when you do not want to host the App.
+#
+# Pull requests are scanned with --diff against the base commit, so check out
+# with fetch-depth: 0. The configuration (.chokepoint.toml) is read from the
+# base commit, so a pull request cannot switch its own scan off.
+#
+# Every value from the workflow reaches the shell through env, never through
+# ${{ }} inside a run script, so it cannot inject shell code.
 name: Chokepoint supply-chain scan
 description: Flag leaked secrets, risky dependencies and unsafe model files in a pull request.
 branding:
@@ -11,27 +18,55 @@ inputs:
   osv:
     description: Look up pinned dependencies in OSV.dev
     default: "false"
+  upload-sarif:
+    description: >-
+      Upload the SARIF report to GitHub code scanning. The job needs
+      `permissions: security-events: write`; pull requests from forks cannot upload.
+    default: "false"
 outputs:
   sarif:
     description: Path to the SARIF report
     value: chokepoint.sarif
+  exit-code:
+    description: "Scanner exit code: 0 clean, 1 findings at or above fail-on, 2 error"
+    value: ${{ steps.scan.outputs.exit-code }}
 runs:
   using: composite
   steps:
     - uses: actions/setup-python@v5
       with:
         python-version: "3.12"
-    - shell: bash
-      run: pip install "${{ github.action_path }}"
-    - shell: bash
+    - name: Install Chokepoint in its own virtual environment
+      shell: bash
+      run: |
+        venv="$RUNNER_TEMP/chokepoint-venv"
+        python -m venv "$venv"
+        if [ -x "$venv/bin/python" ]; then bin="$venv/bin"; else bin="$venv/Scripts"; fi
+        "$bin/python" -m pip install --disable-pip-version-check --no-input --quiet "$GITHUB_ACTION_PATH"
+        echo "CHOKEPOINT_BIN=$bin" >> "$GITHUB_ENV"
+    - id: scan
+      name: Scan
+      shell: bash
       env:
         BASE_REF: ${{ github.event.pull_request.base.sha }}
         FAIL_ON: ${{ inputs.fail-on }}
         USE_OSV: ${{ inputs.osv }}
       run: |
-        args=(scan . --fail-on "$FAIL_ON")
-        [ -n "$BASE_REF" ] && args+=(--diff "$BASE_REF")
-        [ "$USE_OSV" = "true" ] && args+=(--osv)
-        chokepoint "${args[@]}" --format sarif -o chokepoint.sarif || status=$?
-        chokepoint "${args[@]}" --format markdown -o "$GITHUB_STEP_SUMMARY" || true
-        exit ${status:-0}
+        args=(scan . --fail-on "$FAIL_ON" --format sarif -o chokepoint.sarif --report "markdown:$GITHUB_STEP_SUMMARY")
+        if [ -n "$BASE_REF" ]; then args+=(--diff "$BASE_REF"); fi
+        if [ "$USE_OSV" = "true" ]; then args+=(--osv); fi
+        status=0
+        "$CHOKEPOINT_BIN/chokepoint" "${args[@]}" || status=$?
+        echo "exit-code=$status" >> "$GITHUB_OUTPUT"
+        if [ "$status" -ge 2 ]; then exit "$status"; fi
+    - name: Upload SARIF to code scanning
+      if: inputs.upload-sarif == 'true'
+      uses: github/codeql-action/upload-sarif@v3
+      with:
+        sarif_file: chokepoint.sarif
+        category: chokepoint
+    - name: Fail on blocking findings
+      shell: bash
+      env:
+        STATUS: ${{ steps.scan.outputs.exit-code }}
+      run: exit "${STATUS:-2}"

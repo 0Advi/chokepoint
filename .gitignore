@@ -8,3 +8,10 @@ build/
 *.pem
 .env
 chokepoint.sarif
+.coverage
+htmlcov/
+.mypy_cache/
+*.key
+.env.*
+!.env.example
+.DS_Store

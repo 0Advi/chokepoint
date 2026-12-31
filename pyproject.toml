@@ -10,7 +10,26 @@ readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
 authors = [{ name = "Aditya Kumar Singh" }]
+keywords = ["security", "supply-chain", "secrets", "pickle", "sarif", "github-app", "machine-learning"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Security",
+    "Topic :: Software Development :: Quality Assurance",
+]
 dependencies = []  # the scanner core is standard library only
+
+[project.urls]
+Homepage = "https://github.com/0Advi/chokepoint"
+Source = "https://github.com/0Advi/chokepoint"
+Issues = "https://github.com/0Advi/chokepoint/issues"
 
 [project.optional-dependencies]
 app = ["starlette>=0.37", "uvicorn>=0.29", "PyJWT[crypto]>=2.8"]
@@ -28,6 +47,7 @@ where = ["src"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
+addopts = "-ra --strict-markers"
 
 [tool.ruff]
 line-length = 130
