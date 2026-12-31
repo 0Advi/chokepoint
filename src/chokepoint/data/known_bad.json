@@ -1,5 +1,5 @@
 {
-  "_comment": "A small offline sample of publicly reported malicious or compromised releases. OSV (MAL-* advisories) is the source of truth when --osv is on. '*' means every version.",
+  "_comment": "A small offline sample of publicly reported malicious or compromised releases. OSV (MAL-* advisories) is the source of truth when --osv is on. '*' means every version. Version lists hold only releases named in the public advisories.",
   "pypi": {
     "torchtriton": {"versions": ["*"], "note": "dependency-confusion package served to PyTorch nightly installs (Dec 2022)"},
     "colourama": {"versions": ["*"], "note": "typosquat of colorama that hijacked clipboard crypto addresses (2018)"},
@@ -8,13 +8,30 @@
     "urlib3": {"versions": ["*"], "note": "typosquat of urllib3 (2017)"},
     "setup-tools": {"versions": ["*"], "note": "typosquat of setuptools (2017)"},
     "acqusition": {"versions": ["*"], "note": "typosquat of acquisition (2017)"},
-    "ultralytics": {"versions": ["8.3.41", "8.3.42"], "note": "compromised releases that installed a cryptominer (Dec 2024)"}
+    "ultralytics": {"versions": ["8.3.41", "8.3.42", "8.3.45", "8.3.46"], "note": "compromised releases that installed a cryptominer (Dec 2024)"},
+    "num2words": {"versions": ["0.5.15"], "note": "release published with a phished maintainer token, carrying the Scavenger malware (Jul 2025)"}
   },
   "npm": {
     "crossenv": {"versions": ["*"], "note": "typosquat of cross-env that exfiltrated environment variables (2017)"},
     "flatmap-stream": {"versions": ["*"], "note": "malicious dependency injected into event-stream (2018)"},
     "event-stream": {"versions": ["3.3.6"], "note": "release that pulled in flatmap-stream (2018)"},
     "eslint-scope": {"versions": ["3.7.2"], "note": "compromised release that stole npm tokens (2018)"},
-    "ua-parser-js": {"versions": ["0.7.29", "0.8.0", "1.0.0"], "note": "hijacked releases with a cryptominer and password stealer (2021)"}
+    "ua-parser-js": {"versions": ["0.7.29", "0.8.0", "1.0.0"], "note": "hijacked releases with a cryptominer and password stealer (2021)"},
+    "coa": {"versions": ["2.0.3", "2.0.4", "2.1.1", "2.1.3", "3.0.1", "3.1.3"], "note": "hijacked releases with a password-stealing payload (Nov 2021)"},
+    "rc": {"versions": ["1.2.9", "1.3.9", "2.3.9"], "note": "hijacked releases with a password-stealing payload (Nov 2021)"},
+    "node-ipc": {"versions": ["10.1.1", "10.1.2"], "note": "protestware that overwrote files on some hosts, CVE-2022-23812 (Mar 2022)"},
+    "@lottiefiles/lottie-player": {"versions": ["2.0.5", "2.0.6", "2.0.7"], "note": "releases published with a stolen token that drained crypto wallets (Oct 2024)"},
+    "@solana/web3.js": {"versions": ["1.95.6", "1.95.7"], "note": "releases that exfiltrated private keys, CVE-2024-54134 (Dec 2024)"},
+    "xrpl": {"versions": ["2.14.2", "4.2.1", "4.2.2", "4.2.3", "4.2.4"], "note": "backdoored releases that stole wallet seeds (Apr 2025)"},
+    "eslint-config-prettier": {"versions": ["8.10.1", "9.1.1", "10.1.6", "10.1.7"], "note": "releases published with a phished token, Windows malware in install script, CVE-2025-54313 (Jul 2025)"},
+    "nx": {"versions": ["20.9.0", "20.10.0", "20.11.0", "20.12.0", "21.5.0", "21.6.0", "21.7.0", "21.8.0"], "note": "s1ngularity releases that used local AI CLIs to hunt for secrets and published them (Aug 2025)"},
+    "chalk": {"versions": ["5.6.1"], "note": "hijacked release with a crypto-wallet drainer (Sep 2025)"},
+    "debug": {"versions": ["4.4.2"], "note": "hijacked release with a crypto-wallet drainer (Sep 2025)"},
+    "ansi-styles": {"versions": ["6.2.2"], "note": "hijacked release with a crypto-wallet drainer (Sep 2025)"},
+    "strip-ansi": {"versions": ["7.1.1"], "note": "hijacked release with a crypto-wallet drainer (Sep 2025)"},
+    "ansi-regex": {"versions": ["6.2.1"], "note": "hijacked release with a crypto-wallet drainer (Sep 2025)"},
+    "supports-color": {"versions": ["10.2.1"], "note": "hijacked release with a crypto-wallet drainer (Sep 2025)"},
+    "wrap-ansi": {"versions": ["9.0.1"], "note": "hijacked release with a crypto-wallet drainer (Sep 2025)"},
+    "@ctrl/tinycolor": {"versions": ["4.1.1", "4.1.2"], "note": "Shai-Hulud worm releases that stole and republished npm tokens (Sep 2025)"}
   }
 }
