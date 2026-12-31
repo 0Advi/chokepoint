@@ -7,16 +7,71 @@
         "driver": {
           "name": "Chokepoint",
           "version": "0.1.0",
+          "semanticVersion": "0.1.0",
           "informationUri": "https://github.com/0Advi/chokepoint",
           "rules": [
+            {
+              "id": "dep.extra-index",
+              "name": "dep_extra_index",
+              "shortDescription": {
+                "text": "dep.extra-index"
+              },
+              "fullDescription": {
+                "text": "Chokepoint dependency check dep.extra-index"
+              },
+              "help": {
+                "text": "Use a single index that proxies PyPI, pin hashes with --require-hashes, or (uv) keep the default first-index strategy."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "supply-chain",
+                  "dependency"
+                ],
+                "security-severity": "5.5"
+              }
+            },
+            {
+              "id": "dep.install-script",
+              "name": "dep_install_script",
+              "shortDescription": {
+                "text": "dep.install-script"
+              },
+              "fullDescription": {
+                "text": "Chokepoint dependency check dep.install-script"
+              },
+              "help": {
+                "text": "Install hooks run on every developer laptop and CI runner. Move this into an explicit build step."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "supply-chain",
+                  "dependency"
+                ],
+                "security-severity": "8.0"
+              }
+            },
             {
               "id": "dep.known-malicious",
               "name": "dep_known_malicious",
               "shortDescription": {
                 "text": "dep.known-malicious"
               },
+              "fullDescription": {
+                "text": "Chokepoint dependency check dep.known-malicious"
+              },
               "help": {
                 "text": "Remove it, rotate any credentials on machines that installed it, and check for persistence."
+              },
+              "defaultConfiguration": {
+                "level": "error"
               },
               "properties": {
                 "tags": [
@@ -28,13 +83,139 @@
               }
             },
             {
+              "id": "dep.typosquat",
+              "name": "dep_typosquat",
+              "shortDescription": {
+                "text": "dep.typosquat"
+              },
+              "fullDescription": {
+                "text": "Chokepoint dependency check dep.typosquat"
+              },
+              "help": {
+                "text": "Fix the name if it is a typo. Otherwise confirm the publisher before installing."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "supply-chain",
+                  "dependency"
+                ],
+                "security-severity": "8.0"
+              }
+            },
+            {
+              "id": "dep.unpinned",
+              "name": "dep_unpinned",
+              "shortDescription": {
+                "text": "dep.unpinned"
+              },
+              "fullDescription": {
+                "text": "Chokepoint dependency check dep.unpinned"
+              },
+              "help": {
+                "text": "Pin exact versions, or commit a lockfile with hashes."
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "supply-chain",
+                  "dependency"
+                ],
+                "security-severity": "3.0"
+              }
+            },
+            {
+              "id": "dep.unpinned-vcs",
+              "name": "dep_unpinned_vcs",
+              "shortDescription": {
+                "text": "dep.unpinned-vcs"
+              },
+              "fullDescription": {
+                "text": "Chokepoint dependency check dep.unpinned-vcs"
+              },
+              "help": {
+                "text": "Pin to a full 40-character commit SHA."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "supply-chain",
+                  "dependency"
+                ],
+                "security-severity": "5.5"
+              }
+            },
+            {
+              "id": "model.extension-mismatch",
+              "name": "model_extension_mismatch",
+              "shortDescription": {
+                "text": "model.extension-mismatch"
+              },
+              "fullDescription": {
+                "text": "Chokepoint model check model.extension-mismatch"
+              },
+              "help": {
+                "text": "Loaders that sniff content may treat this as a pickle. Regenerate the file with safetensors."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "supply-chain",
+                  "model"
+                ],
+                "security-severity": "8.0"
+              }
+            },
+            {
+              "id": "model.keras-lambda-layer",
+              "name": "model_keras_lambda_layer",
+              "shortDescription": {
+                "text": "model.keras-lambda-layer"
+              },
+              "fullDescription": {
+                "text": "Chokepoint model check model.keras-lambda-layer"
+              },
+              "help": {
+                "text": "Replace Lambda layers with registered custom layers, and keep keras.models.load_model(safe_mode=True)."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "supply-chain",
+                  "model"
+                ],
+                "security-severity": "8.0"
+              }
+            },
+            {
               "id": "model.pickle-dangerous-import",
               "name": "model_pickle_dangerous_import",
               "shortDescription": {
                 "text": "model.pickle-dangerous-import"
               },
+              "fullDescription": {
+                "text": "Chokepoint model check model.pickle-dangerous-import"
+              },
               "help": {
                 "text": "Do not load this file. Loading a pickle runs these calls with your privileges. Store weights as safetensors, or load with torch.load(..., weights_only=True) and only from sources you trust."
+              },
+              "defaultConfiguration": {
+                "level": "error"
               },
               "properties": {
                 "tags": [
@@ -46,13 +227,43 @@
               }
             },
             {
-              "id": "secret.openai-api-key",
-              "name": "secret_openai_api_key",
+              "id": "secret.aws-access-key-id",
+              "name": "secret_aws_access_key_id",
               "shortDescription": {
-                "text": "secret.openai-api-key"
+                "text": "secret.aws-access-key-id"
+              },
+              "fullDescription": {
+                "text": "Chokepoint secret check secret.aws-access-key-id"
               },
               "help": {
                 "text": "Revoke this credential at the provider now, then remove it from git history; deleting the line is not enough."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "supply-chain",
+                  "secret"
+                ],
+                "security-severity": "8.0"
+              }
+            },
+            {
+              "id": "secret.aws-secret-access-key",
+              "name": "secret_aws_secret_access_key",
+              "shortDescription": {
+                "text": "secret.aws-secret-access-key"
+              },
+              "fullDescription": {
+                "text": "Chokepoint secret check secret.aws-secret-access-key"
+              },
+              "help": {
+                "text": "Revoke this credential at the provider now, then remove it from git history; deleting the line is not enough."
+              },
+              "defaultConfiguration": {
+                "level": "error"
               },
               "properties": {
                 "tags": [
@@ -69,8 +280,14 @@
               "shortDescription": {
                 "text": "secret.github-token"
               },
+              "fullDescription": {
+                "text": "Chokepoint secret check secret.github-token"
+              },
               "help": {
                 "text": "Revoke this credential at the provider now, then remove it from git history; deleting the line is not enough."
+              },
+              "defaultConfiguration": {
+                "level": "error"
               },
               "properties": {
                 "tags": [
@@ -82,13 +299,19 @@
               }
             },
             {
-              "id": "secret.aws-secret-access-key",
-              "name": "secret_aws_secret_access_key",
+              "id": "secret.openai-api-key",
+              "name": "secret_openai_api_key",
               "shortDescription": {
-                "text": "secret.aws-secret-access-key"
+                "text": "secret.openai-api-key"
+              },
+              "fullDescription": {
+                "text": "Chokepoint secret check secret.openai-api-key"
               },
               "help": {
                 "text": "Revoke this credential at the provider now, then remove it from git history; deleting the line is not enough."
+              },
+              "defaultConfiguration": {
+                "level": "error"
               },
               "properties": {
                 "tags": [
@@ -97,158 +320,28 @@
                   "secret"
                 ],
                 "security-severity": "9.5"
-              }
-            },
-            {
-              "id": "dep.typosquat",
-              "name": "dep_typosquat",
-              "shortDescription": {
-                "text": "dep.typosquat"
-              },
-              "help": {
-                "text": "Fix the name if it is a typo. Otherwise confirm the publisher before installing."
-              },
-              "properties": {
-                "tags": [
-                  "security",
-                  "supply-chain",
-                  "dependency"
-                ],
-                "security-severity": "8.0"
-              }
-            },
-            {
-              "id": "dep.install-script",
-              "name": "dep_install_script",
-              "shortDescription": {
-                "text": "dep.install-script"
-              },
-              "help": {
-                "text": "Install hooks run on every developer laptop and CI runner. Move this into an explicit build step."
-              },
-              "properties": {
-                "tags": [
-                  "security",
-                  "supply-chain",
-                  "dependency"
-                ],
-                "security-severity": "8.0"
-              }
-            },
-            {
-              "id": "model.keras-lambda-layer",
-              "name": "model_keras_lambda_layer",
-              "shortDescription": {
-                "text": "model.keras-lambda-layer"
-              },
-              "help": {
-                "text": "Replace Lambda layers with registered custom layers, and keep keras.models.load_model(safe_mode=True)."
-              },
-              "properties": {
-                "tags": [
-                  "security",
-                  "supply-chain",
-                  "model"
-                ],
-                "security-severity": "8.0"
-              }
-            },
-            {
-              "id": "model.extension-mismatch",
-              "name": "model_extension_mismatch",
-              "shortDescription": {
-                "text": "model.extension-mismatch"
-              },
-              "help": {
-                "text": "Loaders that sniff content may treat this as a pickle. Regenerate the file with safetensors."
-              },
-              "properties": {
-                "tags": [
-                  "security",
-                  "supply-chain",
-                  "model"
-                ],
-                "security-severity": "8.0"
-              }
-            },
-            {
-              "id": "secret.aws-access-key-id",
-              "name": "secret_aws_access_key_id",
-              "shortDescription": {
-                "text": "secret.aws-access-key-id"
-              },
-              "help": {
-                "text": "Revoke this credential at the provider now, then remove it from git history; deleting the line is not enough."
-              },
-              "properties": {
-                "tags": [
-                  "security",
-                  "supply-chain",
-                  "secret"
-                ],
-                "security-severity": "8.0"
-              }
-            },
-            {
-              "id": "dep.extra-index",
-              "name": "dep_extra_index",
-              "shortDescription": {
-                "text": "dep.extra-index"
-              },
-              "help": {
-                "text": "Use a single index that proxies PyPI, or pin hashes with --require-hashes."
-              },
-              "properties": {
-                "tags": [
-                  "security",
-                  "supply-chain",
-                  "dependency"
-                ],
-                "security-severity": "5.5"
-              }
-            },
-            {
-              "id": "dep.unpinned-vcs",
-              "name": "dep_unpinned_vcs",
-              "shortDescription": {
-                "text": "dep.unpinned-vcs"
-              },
-              "help": {
-                "text": "Pin to a full 40-character commit SHA."
-              },
-              "properties": {
-                "tags": [
-                  "security",
-                  "supply-chain",
-                  "dependency"
-                ],
-                "security-severity": "5.5"
-              }
-            },
-            {
-              "id": "dep.unpinned",
-              "name": "dep_unpinned",
-              "shortDescription": {
-                "text": "dep.unpinned"
-              },
-              "help": {
-                "text": "Pin exact versions, or commit a lockfile with hashes."
-              },
-              "properties": {
-                "tags": [
-                  "security",
-                  "supply-chain",
-                  "dependency"
-                ],
-                "security-severity": "3.0"
               }
             }
           ]
         }
       },
+      "originalUriBaseIds": {
+        "%SRCROOT%": {
+          "description": {
+            "text": "The scanned repository root"
+          }
+        }
+      },
+      "invocations": [
+        {
+          "executionSuccessful": true,
+          "toolExecutionNotifications": []
+        }
+      ],
       "results": [
         {
           "ruleId": "dep.known-malicious",
+          "ruleIndex": 2,
           "level": "error",
           "message": {
             "text": "torchtriton@2.0.0 is a known malicious or compromised release: dependency-confusion package served to PyTorch nightly installs (Dec 2022) Fix: Remove it, rotate any credentials on machines that installed it, and check for persistence."
@@ -257,7 +350,8 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "requirements.txt"
+                  "uri": "requirements.txt",
+                  "uriBaseId": "%SRCROOT%"
                 },
                 "region": {
                   "startLine": 5
@@ -269,11 +363,13 @@
             "chokepoint/v1": "b24560f7f5f1d0e5"
           },
           "properties": {
-            "security-severity": "9.5"
+            "security-severity": "9.5",
+            "severity": "critical"
           }
         },
         {
           "ruleId": "model.pickle-dangerous-import",
+          "ruleIndex": 8,
           "level": "error",
           "message": {
             "text": "Pickle imports code-execution capable callables: posix.system (called during load: posix.system) Fix: Do not load this file. Loading a pickle runs these calls with your privileges. Store weights as safetensors, or load with torch.load(..., weights_only=True) and only from sources you trust."
@@ -282,7 +378,8 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "models/legacy_classifier.pkl"
+                  "uri": "models/legacy_classifier.pkl",
+                  "uriBaseId": "%SRCROOT%"
                 }
               }
             }
@@ -291,20 +388,23 @@
             "chokepoint/v1": "0a1c58f0a012bf83"
           },
           "properties": {
-            "security-severity": "9.5"
+            "security-severity": "9.5",
+            "severity": "critical"
           }
         },
         {
           "ruleId": "model.pickle-dangerous-import",
+          "ruleIndex": 8,
           "level": "error",
           "message": {
-            "text": "Pickle imports code-execution capable callables: posix.system (called during load: posix.system) Fix: Do not load this file. Loading a pickle runs these calls with your privileges. Store weights as safetensors, or load with torch.load(..., weights_only=True) and only from sources you trust."
+            "text": "[models/sentiment.pt!archive/data.pkl] Pickle imports code-execution capable callables: posix.system (called during load: posix.system) Fix: Do not load this file. Loading a pickle runs these calls with your privileges. Store weights as safetensors, or load with torch.load(..., weights_only=True) and only from sources you trust."
           },
           "locations": [
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "models/sentiment.pt"
+                  "uri": "models/sentiment.pt",
+                  "uriBaseId": "%SRCROOT%"
                 }
               }
             }
@@ -313,11 +413,13 @@
             "chokepoint/v1": "7160874f1d75780d"
           },
           "properties": {
-            "security-severity": "9.5"
+            "security-severity": "9.5",
+            "severity": "critical"
           }
         },
         {
           "ruleId": "model.pickle-dangerous-import",
+          "ruleIndex": 8,
           "level": "error",
           "message": {
             "text": "Pickle imports code-execution capable callables: posix.system (called during load: posix.system) Fix: Do not load this file. Loading a pickle runs these calls with your privileges. Store weights as safetensors, or load with torch.load(..., weights_only=True) and only from sources you trust."
@@ -326,7 +428,8 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "models/tokenizer.safetensors"
+                  "uri": "models/tokenizer.safetensors",
+                  "uriBaseId": "%SRCROOT%"
                 }
               }
             }
@@ -335,11 +438,13 @@
             "chokepoint/v1": "c4e00b6e1276d2a4"
           },
           "properties": {
-            "security-severity": "9.5"
+            "security-severity": "9.5",
+            "severity": "critical"
           }
         },
         {
           "ruleId": "secret.openai-api-key",
+          "ruleIndex": 12,
           "level": "error",
           "message": {
             "text": "OpenAI API key Fix: Revoke this credential at the provider now, then remove it from git history; deleting the line is not enough."
@@ -348,7 +453,8 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "app/llm.py"
+                  "uri": "app/llm.py",
+                  "uriBaseId": "%SRCROOT%"
                 },
                 "region": {
                   "startLine": 1
@@ -357,14 +463,16 @@
             }
           ],
           "partialFingerprints": {
-            "chokepoint/v1": "22d6d5030eddc10d"
+            "chokepoint/v1": "052ab65c5394d309"
           },
           "properties": {
-            "security-severity": "9.5"
+            "security-severity": "9.5",
+            "severity": "critical"
           }
         },
         {
           "ruleId": "secret.github-token",
+          "ruleIndex": 11,
           "level": "error",
           "message": {
             "text": "GitHub token (checksum verified) Fix: Revoke this credential at the provider now, then remove it from git history; deleting the line is not enough."
@@ -373,7 +481,8 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "app/settings.py"
+                  "uri": "app/settings.py",
+                  "uriBaseId": "%SRCROOT%"
                 },
                 "region": {
                   "startLine": 4
@@ -382,14 +491,16 @@
             }
           ],
           "partialFingerprints": {
-            "chokepoint/v1": "02cddd07e626e8e1"
+            "chokepoint/v1": "444ceb1b67748885"
           },
           "properties": {
-            "security-severity": "9.5"
+            "security-severity": "9.5",
+            "severity": "critical"
           }
         },
         {
           "ruleId": "secret.aws-secret-access-key",
+          "ruleIndex": 10,
           "level": "error",
           "message": {
             "text": "AWS secret access key Fix: Revoke this credential at the provider now, then remove it from git history; deleting the line is not enough."
@@ -398,7 +509,8 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "app/settings.py"
+                  "uri": "app/settings.py",
+                  "uriBaseId": "%SRCROOT%"
                 },
                 "region": {
                   "startLine": 6
@@ -407,14 +519,16 @@
             }
           ],
           "partialFingerprints": {
-            "chokepoint/v1": "0a4d818d2e713c32"
+            "chokepoint/v1": "2be44e0cdbda28de"
           },
           "properties": {
-            "security-severity": "9.5"
+            "security-severity": "9.5",
+            "severity": "critical"
           }
         },
         {
           "ruleId": "dep.typosquat",
+          "ruleIndex": 3,
           "level": "error",
           "message": {
             "text": "'reqeusts' looks like a typosquat of the popular package 'requests' Fix: Fix the name if it is a typo. Otherwise confirm the publisher before installing."
@@ -423,7 +537,8 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "requirements.txt"
+                  "uri": "requirements.txt",
+                  "uriBaseId": "%SRCROOT%"
                 },
                 "region": {
                   "startLine": 4
@@ -435,11 +550,13 @@
             "chokepoint/v1": "618feda28bcc2803"
           },
           "properties": {
-            "security-severity": "8.0"
+            "security-severity": "8.0",
+            "severity": "high"
           }
         },
         {
           "ruleId": "dep.install-script",
+          "ruleIndex": 1,
           "level": "error",
           "message": {
             "text": "'postinstall' script downloads or evaluates code at install time Fix: Install hooks run on every developer laptop and CI runner. Move this into an explicit build step."
@@ -448,7 +565,8 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "web/package.json"
+                  "uri": "web/package.json",
+                  "uriBaseId": "%SRCROOT%"
                 },
                 "region": {
                   "startLine": 4
@@ -460,11 +578,13 @@
             "chokepoint/v1": "1d29fd95654f3455"
           },
           "properties": {
-            "security-severity": "8.0"
+            "security-severity": "8.0",
+            "severity": "high"
           }
         },
         {
           "ruleId": "dep.typosquat",
+          "ruleIndex": 3,
           "level": "error",
           "message": {
             "text": "'lodahs' looks like a typosquat of the popular package 'lodash' Fix: Fix the name if it is a typo. Otherwise confirm the publisher before installing."
@@ -473,7 +593,8 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "web/package.json"
+                  "uri": "web/package.json",
+                  "uriBaseId": "%SRCROOT%"
                 },
                 "region": {
                   "startLine": 9
@@ -485,11 +606,13 @@
             "chokepoint/v1": "f83214c36a130010"
           },
           "properties": {
-            "security-severity": "8.0"
+            "security-severity": "8.0",
+            "severity": "high"
           }
         },
         {
           "ruleId": "model.keras-lambda-layer",
+          "ruleIndex": 7,
           "level": "error",
           "message": {
             "text": "Keras model contains 1 Lambda layer(s), which store Python bytecode that runs on load when safe_mode is off Fix: Replace Lambda layers with registered custom layers, and keep keras.models.load_model(safe_mode=True)."
@@ -498,7 +621,8 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "models/augment.keras"
+                  "uri": "models/augment.keras",
+                  "uriBaseId": "%SRCROOT%"
                 }
               }
             }
@@ -507,11 +631,13 @@
             "chokepoint/v1": "3ef43327bd2b6186"
           },
           "properties": {
-            "security-severity": "8.0"
+            "security-severity": "8.0",
+            "severity": "high"
           }
         },
         {
           "ruleId": "model.extension-mismatch",
+          "ruleIndex": 6,
           "level": "error",
           "message": {
             "text": "File is named .safetensors but its bytes are pickle, not safetensors Fix: Loaders that sniff content may treat this as a pickle. Regenerate the file with safetensors."
@@ -520,7 +646,8 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "models/tokenizer.safetensors"
+                  "uri": "models/tokenizer.safetensors",
+                  "uriBaseId": "%SRCROOT%"
                 }
               }
             }
@@ -529,11 +656,13 @@
             "chokepoint/v1": "732397a74410720f"
           },
           "properties": {
-            "security-severity": "8.0"
+            "security-severity": "8.0",
+            "severity": "high"
           }
         },
         {
           "ruleId": "secret.aws-access-key-id",
+          "ruleIndex": 9,
           "level": "error",
           "message": {
             "text": "AWS access key ID Fix: Revoke this credential at the provider now, then remove it from git history; deleting the line is not enough."
@@ -542,7 +671,8 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "app/settings.py"
+                  "uri": "app/settings.py",
+                  "uriBaseId": "%SRCROOT%"
                 },
                 "region": {
                   "startLine": 5
@@ -551,23 +681,26 @@
             }
           ],
           "partialFingerprints": {
-            "chokepoint/v1": "d8b5061098153f70"
+            "chokepoint/v1": "56a59eca538fe684"
           },
           "properties": {
-            "security-severity": "8.0"
+            "security-severity": "8.0",
+            "severity": "high"
           }
         },
         {
           "ruleId": "dep.extra-index",
+          "ruleIndex": 0,
           "level": "warning",
           "message": {
-            "text": "Extra package index configured; pip picks the highest version across all indexes, which is how dependency-confusion attacks land Fix: Use a single index that proxies PyPI, or pin hashes with --require-hashes."
+            "text": "Extra package index configured (pip); the installer can take a same-named public package over the private one, which is how dependency-confusion attacks land Fix: Use a single index that proxies PyPI, pin hashes with --require-hashes, or (uv) keep the default first-index strategy."
           },
           "locations": [
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "requirements.txt"
+                  "uri": "requirements.txt",
+                  "uriBaseId": "%SRCROOT%"
                 },
                 "region": {
                   "startLine": 3
@@ -576,14 +709,16 @@
             }
           ],
           "partialFingerprints": {
-            "chokepoint/v1": "3138e588f66820a7"
+            "chokepoint/v1": "a27faf6c29ffc918"
           },
           "properties": {
-            "security-severity": "5.5"
+            "security-severity": "5.5",
+            "severity": "medium"
           }
         },
         {
           "ruleId": "dep.unpinned-vcs",
+          "ruleIndex": 5,
           "level": "warning",
           "message": {
             "text": "tokenizer-utils comes from a git ref that is not a commit hash, so its contents can change under you Fix: Pin to a full 40-character commit SHA."
@@ -592,7 +727,8 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "requirements.txt"
+                  "uri": "requirements.txt",
+                  "uriBaseId": "%SRCROOT%"
                 },
                 "region": {
                   "startLine": 7
@@ -604,11 +740,13 @@
             "chokepoint/v1": "95f98ecba6b68984"
           },
           "properties": {
-            "security-severity": "5.5"
+            "security-severity": "5.5",
+            "severity": "medium"
           }
         },
         {
           "ruleId": "dep.unpinned",
+          "ruleIndex": 4,
           "level": "note",
           "message": {
             "text": "transformers is not pinned to an exact version (>=4) Fix: Pin exact versions, or commit a lockfile with hashes."
@@ -617,7 +755,8 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "requirements.txt"
+                  "uri": "requirements.txt",
+                  "uriBaseId": "%SRCROOT%"
                 },
                 "region": {
                   "startLine": 6
@@ -629,7 +768,8 @@
             "chokepoint/v1": "6d15f379c168db78"
           },
           "properties": {
-            "security-severity": "3.0"
+            "security-severity": "3.0",
+            "severity": "low"
           }
         }
       ]

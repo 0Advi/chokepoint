@@ -522,3 +522,10 @@ def test_osv_transport_refuses_other_hosts_and_redirects():
         osv._urllib_transport("http://api.osv.dev/v1/querybatch", b"{}")
     handler = osv._NoRedirect()
     assert handler.redirect_request(None, None, 302, "Found", {}, "http://evil.example/") is None
+
+
+def test_form_feed_does_not_shift_line_numbers():
+    # git counts lines by "\n" only; str.splitlines() would also split on the form feed.
+    text = "requests==2.32.3\n# section\x0c break\nreqeusts==1.0\n"
+    found = deps.scan("requirements.txt", text, changed_lines={3})
+    assert [(f.rule_id, f.line) for f in found] == [("dep.typosquat", 3)]

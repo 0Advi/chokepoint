@@ -1,0 +1,15 @@
+version: 2
+updates:
+  # Keep the actions used by CI and action.yml current; pinned tags still need review.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly

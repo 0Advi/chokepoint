@@ -207,7 +207,7 @@ def throughput() -> str:
             f"| 256 MB torch checkpoint (zip) | {t_model * 1000:.1f} ms | grep over the bytes: {t_grep * 1000:.0f} ms |",
             f"| {mb:.0f} MB of Python source, secret rules | {t_text:.2f} s ({mb / t_text:.1f} MB/s) | |",
             "",
-            "Chokepoint reads only the pickle members of a checkpoint and never the tensor storage, "
+            "Chokepoint parses the pickle and archive members of a checkpoint, never the tensor storage, "
             "so its cost tracks the size of `data.pkl`, not the size of the weights.",
             "",
         ]

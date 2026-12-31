@@ -11,13 +11,13 @@ CRITICAL model.pickle-dangerous-import      models/tokenizer.safetensors
          evidence: posix.system
 CRITICAL secret.openai-api-key              app/llm.py:1
          OpenAI API key
-         evidence: sk-p******** (64 chars)
+         evidence: sk-proj-******** (64 chars)
 CRITICAL secret.github-token                app/settings.py:4
          GitHub token (checksum verified)
          evidence: ghp_******** (40 chars)
 CRITICAL secret.aws-secret-access-key       app/settings.py:6
          AWS secret access key
-         evidence: ifj0******** (40 chars)
+         evidence: ******** (40 chars)
 HIGH     dep.typosquat                      requirements.txt:4
          'reqeusts' looks like a typosquat of the popular package 'requests'
 HIGH     dep.install-script                 web/package.json:4
@@ -33,12 +33,12 @@ HIGH     secret.aws-access-key-id           app/settings.py:5
          AWS access key ID
          evidence: AKIA******** (20 chars)
 MEDIUM   dep.extra-index                    requirements.txt:3
-         Extra package index configured; pip picks the highest version across all indexes, which is how dependency-confusion attacks land
-         evidence: --extra-index-url https://pypi.internal.example/simple
+         Extra package index configured (pip); the installer can take a same-named public package over the private one, which is how dependency-confusion attacks land
+         evidence: https://pypi.internal.example/simple
 MEDIUM   dep.unpinned-vcs                   requirements.txt:7
          tokenizer-utils comes from a git ref that is not a commit hash, so its contents can change under you
          evidence: git+https://github.com/example/tokenizer-utils.git@main
 LOW      dep.unpinned                       requirements.txt:6
          transformers is not pinned to an exact version (>=4)
 
-16 finding(s) (7 critical, 6 high, 2 medium, 1 low) in 8 file(s), 5 ms
+16 finding(s) (7 critical, 6 high, 2 medium, 1 low) in 8 file(s), 15 ms

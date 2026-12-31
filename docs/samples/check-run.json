@@ -25,7 +25,7 @@
       "end_line": 1,
       "annotation_level": "failure",
       "title": "CRITICAL: model.pickle-dangerous-import",
-      "message": "Pickle imports code-execution capable callables: posix.system (called during load: posix.system)\n\nFix: Do not load this file. Loading a pickle runs these calls with your privileges. Store weights as safetensors, or load with torch.load(..., weights_only=True) and only from sources you trust."
+      "message": "In models/sentiment.pt!archive/data.pkl:\nPickle imports code-execution capable callables: posix.system (called during load: posix.system)\n\nFix: Do not load this file. Loading a pickle runs these calls with your privileges. Store weights as safetensors, or load with torch.load(..., weights_only=True) and only from sources you trust."
     },
     {
       "path": "models/tokenizer.safetensors",
@@ -113,7 +113,7 @@
       "end_line": 3,
       "annotation_level": "warning",
       "title": "MEDIUM: dep.extra-index",
-      "message": "Extra package index configured; pip picks the highest version across all indexes, which is how dependency-confusion attacks land\n\nFix: Use a single index that proxies PyPI, or pin hashes with --require-hashes."
+      "message": "Extra package index configured (pip); the installer can take a same-named public package over the private one, which is how dependency-confusion attacks land\n\nFix: Use a single index that proxies PyPI, pin hashes with --require-hashes, or (uv) keep the default first-index strategy."
     },
     {
       "path": "requirements.txt",

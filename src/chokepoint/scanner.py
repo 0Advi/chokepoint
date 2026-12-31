@@ -15,6 +15,10 @@ from .detectors.osv import OSVClient
 from .findings import Finding, Severity, dedupe, sort_findings
 
 TEXT_LIMIT = 2 * 1024 * 1024
+# Lockfiles of big projects run to tens of megabytes, and their contents are
+# exactly what the dependency checks need, so they get a higher limit.
+LOCKFILE_LIMIT = 32 * 1024 * 1024
+LOCKFILE_NAMES = {"package-lock.json", "npm-shrinkwrap.json", "poetry.lock", "uv.lock", "yarn.lock", "pnpm-lock.yaml"}
 # Enough bytes to decide whether a file is a model candidate: the sniffing in
 # detectors/models.py looks at no more than the first 64 KiB.
 HEAD_BYTES = 64 * 1024
@@ -48,8 +52,36 @@ class ScanResult:
         return out
 
 
+UTF16_BOMS = (b"\xff\xfe", b"\xfe\xff")
+
+
 def _is_text(data: bytes) -> bool:
-    return b"\x00" not in data[:8192]
+    # UTF-16 text is full of NUL bytes; without this check a key saved by an
+    # editor in UTF-16 would be skipped as binary.
+    return data.startswith(UTF16_BOMS) or b"\x00" not in data[:8192]
+
+
+def _decode(data: bytes) -> str:
+    if data.startswith(UTF16_BOMS):
+        return data.decode("utf-16", errors="replace")
+    return data.decode("utf-8", errors="replace")
+
+
+def text_limit(path: str) -> int:
+    return LOCKFILE_LIMIT if path.rsplit("/", 1)[-1] in LOCKFILE_NAMES else TEXT_LIMIT
+
+
+def _clip_text(path: str, data: bytes) -> tuple[bytes, bool]:
+    """Cut an oversize text file at the last newline before its limit.
+
+    Skipping it outright would let anyone hide a key by padding the file, so
+    the start is scanned and the cut is reported.
+    """
+    limit = text_limit(path)
+    if len(data) <= limit:
+        return data, False
+    cut = data.rfind(b"\n", 0, limit)
+    return data[: cut + 1 if cut > 0 else limit], True
 
 
 class Scanner:
@@ -62,8 +94,9 @@ class Scanner:
         out: list[Finding] = []
         if models.is_candidate(path, data):
             out += models.scan(path, data)
-        elif _is_text(data) and len(data) <= TEXT_LIMIT:
-            text = data.decode("utf-8", errors="replace")
+        elif _is_text(data):
+            data, _ = _clip_text(path, data)
+            text = _decode(data)
             out += secrets.scan_text(path, text, item.changed_lines)
             out += deps.scan(path, text, item.changed_lines, use_osv=self.config.osv, osv_client=self.osv_client)
         return [f for f in out if f.rule_id not in self.config.disabled_rules]
@@ -73,6 +106,7 @@ class Scanner:
         start = time.perf_counter()
         findings: list[Finding] = []
         skipped: list[str] = []
+        notes: list[str] = []
         total = 0
         scanned = 0
         for item in items:
@@ -80,13 +114,12 @@ class Scanner:
                 skipped.append(item.path)
                 continue
             if _too_large_for_text(item.path, item.data):
-                # Text checks would silently do nothing: report it rather than call it scanned.
-                skipped.append(item.path)
-                continue
+                limit_mb = text_limit(item.path) // (1024 * 1024)
+                notes.append(f"{item.path}: only the first {limit_mb} MB were scanned")
             total += len(item.data)
             scanned += 1
             findings += self.scan_file(item)
-        errors = list(self.osv_client.errors) if self.osv_client else []
+        errors = notes + (list(self.osv_client.errors) if self.osv_client else [])
         return ScanResult(sort_findings(dedupe(findings)), scanned, total, time.perf_counter() - start, skipped, errors)
 
     def scan_path(self, root: str, changed: dict[str, set[int] | None] | None = None) -> ScanResult:
@@ -139,9 +172,8 @@ class Scanner:
     def _read(self, full: str, rel: str) -> bytes | None:
         """Read a regular file without following symlinks; None if it should be skipped.
 
-        Skipped: symlinks, anything that is not a regular file, files over
-        ``max_file_bytes``, and text files over ``TEXT_LIMIT`` (which the text
-        checks could not scan anyway).
+        Skipped: symlinks, anything that is not a regular file and files over
+        ``max_file_bytes``. Text files are read up to their text limit.
         """
         if os.path.islink(full):
             return None
@@ -169,13 +201,12 @@ class Scanner:
                     return None if len(data) > limit else data
                 if not _is_text(head):
                     return head  # binary and not a model: nothing else to read
-                if st.st_size > TEXT_LIMIT:
-                    return None
-                rest = fh.read(TEXT_LIMIT - len(head) + 1)
+                # Read one byte past the limit so the scan can report the cut.
+                rest = fh.read(max(text_limit(rel) - len(head) + 1, 0))
                 return head + rest
         except OSError:
             return None
 
 
 def _too_large_for_text(path: str, data: bytes) -> bool:
-    return len(data) > TEXT_LIMIT and _is_text(data) and not models.is_candidate(path, data)
+    return len(data) > text_limit(path) and _is_text(data) and not models.is_candidate(path, data)

@@ -6,29 +6,29 @@ The corpus is synthetic (see `benchmarks/corpus.py`): each malicious sample is o
 
 ### Model files
 
-22 malicious and 15 benign samples.
+27 malicious and 15 benign samples.
 
 | Approach | Precision | Recall | Missed | False alarms |
 |---|---|---|---|---|
 | Chokepoint | 100% | 100% | 0 | 0 |
-| Opcode denylist, no stack model | 100% | 73% | 6 | 0 |
-| Keyword grep | 89% | 77% | 5 | 2 |
+| Opcode denylist, no stack model | 100% | 63% | 10 | 0 |
+| Keyword grep | 90% | 70% | 8 | 2 |
 
-- **Opcode denylist, no stack model** misses Keras Lambda layer; gzip-compressed (joblib); memoised STACK_GLOBAL; npy object array payload; payload in legacy torch.save; zlib-compressed (joblib).
-- **Keyword grep** misses builtins.getattr; gzip-compressed (joblib); runpy._run_code; webbrowser.open; zlib-compressed (joblib), and false alarms on set and bytes; tokenizer vocab with 'eval' and 'system'.
+- **Opcode denylist, no stack model** misses Keras Lambda layer; gzip pickle inside a zip; gzip-compressed (joblib); library-prefix gadget (pandas.read_pickle); memoised STACK_GLOBAL; npy object array payload; payload in legacy torch.save; pickle in a zip member without .pkl name; pickle inside model.tar.gz; zlib-compressed (joblib).
+- **Keyword grep** misses builtins.getattr; gzip pickle inside a zip; gzip-compressed (joblib); library-prefix gadget (pandas.read_pickle); pickle inside model.tar.gz; runpy._run_code; webbrowser.open; zlib-compressed (joblib), and false alarms on set and bytes; tokenizer vocab with 'eval' and 'system'.
 
 ### Secrets (one line per sample, severity HIGH+)
 
-225 malicious and 250 benign samples.
+300 malicious and 250 benign samples.
 
 | Approach | Precision | Recall | Missed | False alarms |
 |---|---|---|---|---|
 | Chokepoint | 100% | 100% | 0 | 0 |
-| Prefix regexes only | 82% | 100% | 0 | 50 |
-| Regexes + entropy > 4.5 | 75% | 100% | 0 | 75 |
+| Prefix regexes only | 83% | 83% | 50 | 50 |
+| Regexes + entropy > 4.5 | 77% | 83% | 50 | 75 |
 
-- **Prefix regexes only** false alarms on AWS docs example key; GitHub token, bad checksum.
-- **Regexes + entropy > 4.5** false alarms on AWS docs example key; GitHub token, bad checksum; base64 image data.
+- **Prefix regexes only** misses GitLab token; database URL with a password, and false alarms on AWS docs example key; GitHub token, bad checksum.
+- **Regexes + entropy > 4.5** misses GitLab token; database URL with a password, and false alarms on AWS docs example key; GitHub token, bad checksum; base64 image data.
 
 ### Typosquatted dependency names
 
@@ -36,17 +36,17 @@ The corpus is synthetic (see `benchmarks/corpus.py`): each malicious sample is o
 
 | Approach | Precision | Recall | Missed | False alarms |
 |---|---|---|---|---|
-| Chokepoint | 98% | 96% | 2 | 1 |
-| Levenshtein <= 2 | 82% | 98% | 1 | 12 |
+| Chokepoint | 100% | 98% | 1 | 0 |
+| Levenshtein <= 2 | 87% | 100% | 0 | 8 |
 
-- **Chokepoint** misses axio; pytorch-lightning2, and false alarms on jinja.
-- **Levenshtein <= 2** misses pytorch-lightning2, and false alarms on cython; d3; jinja; jotai; knex; numba; swr; timm; tomlkit; uuidv4; vine; vitest.
+- **Chokepoint** misses axio.
+- **Levenshtein <= 2** false alarms on d3; jinja; jotai; knex; swr; tomlkit; uuidv4; vine.
 
 ### Speed
 
 | Input | Chokepoint | Comparison |
 |---|---|---|
-| 256 MB torch checkpoint (zip) | 0.1 ms | grep over the bytes: 1213 ms |
-| 5 MB of Python source, secret rules | 0.60 s (8.6 MB/s) | |
+| 256 MB torch checkpoint (zip) | 0.1 ms | grep over the bytes: 1096 ms |
+| 5 MB of Python source, secret rules | 0.20 s (25.5 MB/s) | |
 
-Chokepoint reads only the pickle members of a checkpoint and never the tensor storage, so its cost tracks the size of `data.pkl`, not the size of the weights.
+Chokepoint parses the pickle and archive members of a checkpoint, never the tensor storage, so its cost tracks the size of `data.pkl`, not the size of the weights.

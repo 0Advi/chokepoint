@@ -3,10 +3,8 @@
 from __future__ import annotations
 
 import contextlib
-import dataclasses
 import logging
 import re
-import unicodedata
 import uuid
 from dataclasses import dataclass
 
@@ -28,8 +26,6 @@ MAX_TOTAL_BYTES = 400 * 1024 * 1024
 MAX_FILE_BYTES = 100 * 1024 * 1024  # the contents API limit
 ANNOTATIONS_PER_REQUEST = 50  # GitHub's limit per check-run update
 MAX_BODY_CHARS = 65000  # GitHub rejects comments and check-run summaries over 65,536 characters
-MAX_NOTES = 20
-MAX_SHOWN_PATH = 300
 
 REPO_RE = re.compile(r"[A-Za-z0-9_.-]{1,100}/[A-Za-z0-9_.-]{1,100}")
 SHA_RE = re.compile(r"[0-9a-f]{40}(?:[0-9a-f]{24})?")
@@ -42,70 +38,7 @@ class Outcome:
     comment: str  # "created", "updated", "skipped" or "superseded"
 
 
-# --- Markdown safety ------------------------------------------------------
-#
-# File names, archive member names, package names, dependency URLs and install
-# scripts all come from the pull request author. They end up in a comment that
-# a trusted bot posts, so they must not be able to add mentions, issue
-# cross-references, links, images, HTML or math, break the table, or hide text
-# with bidi overrides.
-
-_MD_ESCAPE = re.compile(r"([\\`*_\[\]<>!~&$#|])")
-_MENTION = re.compile(r"(?<![\w`])@(?=[A-Za-z0-9])")
-_ISSUE_REF = re.compile(r"#(?=\d)")
-_URL = re.compile(r"(?i)\b(https?|ftp|file)://")
-_WWW = re.compile(r"(?i)\bwww\.")
-ZWSP = "\u200b"
-
-
-def _visible_controls(text: str) -> str:
-    # Newlines would end the table row; bidi and other format characters can make a name read as something else.
-    return "".join(f"\\u{ord(c):04x}" if unicodedata.category(c) in ("Cc", "Cf", "Zl", "Zp") else c for c in text)
-
-
-def _defang(text: str) -> str:
-    text = _MENTION.sub("@" + ZWSP, text)
-    text = _ISSUE_REF.sub("#" + ZWSP, text)
-    text = _URL.sub(lambda m: m.group(1) + ":" + ZWSP + "//", text)
-    return _WWW.sub("www" + ZWSP + ".", text)
-
-
-def md_text(text: str, *, escape_pipe: bool = True) -> str:
-    """Untrusted text for a Markdown paragraph or table cell, shown literally."""
-    escaped = _MD_ESCAPE.sub(lambda m: m.group(1) if m.group(1) == "|" and not escape_pipe else "\\" + m.group(1), text)
-    return _defang(_visible_controls(escaped))
-
-
-def md_code(text: str, limit: int = MAX_SHOWN_PATH) -> str:
-    """Untrusted text for inside a `code span` in a table cell (render.py adds the backticks)."""
-    if len(text) > limit:
-        text = text[: limit - 1] + "…"
-    # A backtick would close the code span; nothing can escape one inside it, so swap in a look-alike.
-    return _visible_controls(text.replace("`", "\uff40")).replace("|", "\\|")
-
-
-def safe_for_markdown(result: ScanResult) -> ScanResult:
-    findings = [
-        dataclasses.replace(
-            f,
-            path=md_code(f.path),
-            # render.markdown escapes "|" in messages itself.
-            message=md_text(f.message, escape_pipe=False),
-            evidence=md_code(f.evidence, 200) if f.evidence else f.evidence,
-            remediation=md_text(f.remediation, escape_pipe=False) if f.remediation else f.remediation,
-        )
-        for f in result.findings
-    ]
-    return dataclasses.replace(result, findings=findings)
-
-
-def notes_markdown(notes: list[str]) -> str:
-    shown = [md_text(n[: MAX_SHOWN_PATH + 100]) for n in notes[:MAX_NOTES]]
-    if len(notes) > MAX_NOTES:
-        shown.append(f"…and {len(notes) - MAX_NOTES} more")
-    return "\n\n<sub>Notes: " + "; ".join(shown) + "</sub>"
-
-
+# --- comment size ---------------------------------------------------------
 def cap_body(body: str) -> str:
     if len(body) <= MAX_BODY_CHARS:
         return body
@@ -244,10 +177,9 @@ def handle_pull_request(payload: dict, client: GitHubClient) -> Outcome | None:
         raise
 
     conclusion = conclusion_for(result, config.fail_on)
-    body = render.markdown(safe_for_markdown(result), fail_on=config.fail_on, sha=sha)
-    if result.errors:
-        body += notes_markdown(result.errors)
-    body = cap_body(body)
+    # render.markdown escapes every repository-controlled value (paths, messages,
+    # evidence, notes) itself, so nothing is escaped twice.
+    body = cap_body(render.markdown(result, fail_on=config.fail_on, sha=sha, include_notes=True))
     notes_all = render.annotations(result)
     title = (
         "No supply-chain issues found"

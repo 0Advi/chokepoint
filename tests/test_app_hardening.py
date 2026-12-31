@@ -17,7 +17,7 @@ from chokepoint.github import client as clientmod
 from chokepoint.github.app import DeliveryCache, ScanQueue, create_app, verify_signature
 from chokepoint.github.auth import TOKEN_PERMISSIONS, InstallationTokens
 from chokepoint.github.client import GitHubClient, GitHubError, Response, ResponseTooLarge, quote_path, retry_delay
-from chokepoint.github.handler import handle_pull_request, md_code, md_text, upsert_comment
+from chokepoint.github.handler import handle_pull_request, upsert_comment
 from chokepoint.report.render import COMMENT_MARKER
 from tests import fixtures as fx
 from tests.fake_github import FakeGitHub
@@ -308,24 +308,17 @@ def test_attacker_controlled_names_cannot_inject_markdown():
     body = fake.comments[0]["body"]
     assert outcome.comment == "created"
     # Inside a code span HTML, mentions and links are inert; everywhere else they must be escaped.
-    prose = re.sub(r"`[^`]*`", "", body)
+    prose = re.sub(r"(`+)(?:(?!\1).)+?\1", "", body)
     assert "<img" not in prose and "@octocat" not in prose and "@admins" not in prose
     assert "](https://" not in body and "https://evil" not in body and "http://evil" not in body
     assert "#12" not in body and "\u202e" not in body
-    assert "\\u202e" in body and "\\u000a" in body  # still visible to the reader, just inert
+    assert "\\u202e" in body and "\\x0a" in body  # still visible to the reader, just inert
     row = next(line for line in body.splitlines() if "octocat" in line)
     where = row.split(" | ")[1]  # the table still has its columns, and the path is one closed code span
-    assert where.startswith("`") and where.endswith("`") and where.count("`") == 2
+    assert re.fullmatch(r"(`+)(?:(?!\1).)+\1", where)
     # Annotations keep the exact path, or GitHub cannot place them on the file.
     paths = {a["path"] for u in fake.check_runs[1]["updates"] for a in u["output"].get("annotations", [])}
     assert evil_path in paths
-
-
-def test_markdown_helpers():
-    assert md_text("a|b") == "a\\|b" and md_text("a|b", escape_pipe=False) == "a|b"
-    assert md_text("pkg@1.0") == "pkg@1.0"  # not a mention, left readable
-    assert md_text("www.evil.example") == "www\u200b.evil.example"
-    assert "`" not in md_code("a`b") and md_code("x" * 1000).endswith("…")
 
 
 def test_notes_and_body_are_capped(monkeypatch):

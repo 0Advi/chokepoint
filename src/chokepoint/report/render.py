@@ -86,7 +86,7 @@ def _clip(text: str, limit: int) -> str:
     return text if len(text) <= limit else text[: limit - 1] + "…"
 
 
-_MD_ESCAPE = re.compile(r"([\\`*_\[\]|~])")
+_MD_ESCAPE = re.compile(r"([\\`*_\[\]|~$])")  # $ starts GitHub math
 
 
 def md_text(text: str, limit: int | None = None) -> str:
@@ -315,6 +315,8 @@ def markdown(
         out += ["", "</details>", ""]
     if include_notes and result.errors:
         notes = "; ".join(md_text(e, 300) for e in result.errors[:20])
+        if len(result.errors) > 20:
+            notes += f"; …and {len(result.errors) - 20} more"
         out += [f"<sub>Notes: {notes}</sub>", ""]
     footer = "<sub>Chokepoint " + md_text(__version__)
     if sha:

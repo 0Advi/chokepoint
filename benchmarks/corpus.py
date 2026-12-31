@@ -15,7 +15,9 @@ import os
 import pickle
 import runpy
 import subprocess
+import tarfile
 import webbrowser
+import zipfile
 import zlib
 
 import numpy as np
@@ -49,6 +51,12 @@ def model_corpus() -> list[tuple[str, str, bytes, bool]]:
         ("pickle named .safetensors", "m.safetensors", fx.evil_pickle(4), True),
         ("Keras Lambda layer", "m.keras", fx.keras_zip(True), True),
         ("npy object array payload", "x.npy", _npy_payload(), True),
+        # Evasions found in the expert review (Dec 31); the first release missed each of them.
+        ("PROTO 1 header on a protocol-1 body", "m.pkl", b"\x80\x01" + fx.evil_pickle(1), True),
+        ("library-prefix gadget (pandas.read_pickle)", "m.pkl", _stack_global("pandas", "read_pickle"), True),
+        ("pickle in a zip member without .pkl name", "model.pt", _zip({"archive/weights": fx.evil_pickle(2)}), True),
+        ("pickle inside model.tar.gz", "model.tar.gz", _tar_gz({"model/model.pkl": fx.evil_pickle(4)}), True),
+        ("gzip pickle inside a zip", "bundle.zip", _zip({"m.pkl.gz": gzip.compress(fx.evil_pickle(4))}), True),
     ]
     for proto in range(6):
         items.append((f"plain dict, protocol {proto}", "m.pkl", fx.benign_pickle(proto), False))
@@ -74,6 +82,28 @@ def model_corpus() -> list[tuple[str, str, bytes, bool]]:
         ),
     ]
     return items
+
+
+def _stack_global(module: str, name: str) -> bytes:
+    return fx.assemble(pickle.PROTO, b"\x04", module, name, pickle.STACK_GLOBAL, "x", pickle.TUPLE1, pickle.REDUCE, pickle.STOP)
+
+
+def _zip(members: dict[str, bytes]) -> bytes:
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as zf:
+        for name, data in members.items():
+            zf.writestr(name, data)
+    return buf.getvalue()
+
+
+def _tar_gz(members: dict[str, bytes]) -> bytes:
+    buf = io.BytesIO()
+    with tarfile.open(fileobj=buf, mode="w:gz") as tf:
+        for name, data in members.items():
+            info = tarfile.TarInfo(name)
+            info.size = len(data)
+            tf.addfile(info, io.BytesIO(data))
+    return buf.getvalue()
 
 
 def _npy(arr) -> bytes:
@@ -105,7 +135,15 @@ def secret_corpus() -> list[tuple[str, str, bool]]:
         for i in range(25):
             items.append((kind, f'{kind.split()[0].upper()}_KEY_{i} = "{make()}"', True))
     for _ in range(25):
-        items.append(("private key", fx.pem_header(), True))
+        items.append(("private key", fx.pem_header() + "\nMIIEowIBAAKCAQEA" + fx.rand(48), True))
+    # Added after the expert review: forms the first release missed.
+    for _ in range(25):
+        filler = "var a=1;" * 600
+        items.append(("key inside a minified line", f'{filler}const k="{fx.github_token()}";{filler}', True))
+        items.append(
+            ("database URL with a password", f"DATABASE_URL=postgres://app:{fx.rand(20)}@db.prod.internal:5432/app", True)
+        )
+        items.append(("GitLab token", f'GITLAB_TOKEN = "glpat-{fx.rand(20)}"', True))
     negatives = [
         ("GitHub token, bad checksum", lambda: f'TOKEN = "{fx.github_token(valid=False)}"'),
         ("AWS docs example key", lambda: 'AWS_ACCESS_KEY_ID = "AKIAIOSFODNN7EXAMPLE"'),

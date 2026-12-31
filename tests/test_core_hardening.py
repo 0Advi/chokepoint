@@ -242,14 +242,28 @@ def test_symlinks_are_not_followed(tmp_path):
     assert result.findings == [] and "link.py" in result.skipped
 
 
-def test_large_text_file_is_reported_not_silently_scanned(tmp_path, monkeypatch):
+def test_large_text_file_start_is_scanned_and_the_cut_reported(tmp_path, monkeypatch):
     monkeypatch.setattr(scanner_mod, "TEXT_LIMIT", 1000)
-    (tmp_path / "big.js").write_text("// filler\n" * 500 + f'T = "{fx.github_token()}"\n')
+    early, late = fx.github_token(), fx.github_token()
+    (tmp_path / "big.js").write_text(f'A = "{early}"\n' + "// filler\n" * 500 + f'B = "{late}"\n')
     (tmp_path / "big.pkl").write_bytes(fx.evil_pickle(4) + b"\0" * 5000)
     result = Scanner().scan_path(str(tmp_path))
-    assert "big.js" in result.skipped
+    # Padding a file must not hide a key at its start: the first part is still scanned.
+    assert [f.line for f in result.findings if f.path == "big.js"] == [1]
+    assert any("big.js: only the first" in e for e in result.errors)
     assert any(f.path.startswith("big.pkl") for f in result.findings)  # model files are still read whole
-    assert "not scanned" in render.text(result)
+
+
+def test_utf16_text_is_scanned(tmp_path):
+    (tmp_path / "settings.ps1").write_bytes(f'$token = "{fx.github_token()}"\r\n'.encode("utf-16"))
+    result = Scanner().scan_path(str(tmp_path))
+    assert [f.rule_id for f in result.findings] == ["secret.github-token"]
+
+
+def test_lockfiles_get_a_higher_text_limit(monkeypatch):
+    monkeypatch.setattr(scanner_mod, "TEXT_LIMIT", 100)
+    assert scanner_mod.text_limit("web/package-lock.json") == scanner_mod.LOCKFILE_LIMIT
+    assert scanner_mod.text_limit("src/app.js") == 100
 
 
 def test_ignored_directories_are_never_read(tmp_path, monkeypatch):

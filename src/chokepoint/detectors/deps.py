@@ -89,6 +89,15 @@ class SourceSetting:
     origin: str = "pip"
 
 
+def _lines(text: str) -> list[str]:
+    """Split on "\\n" only, as git does, so line numbers agree with diff hunks.
+
+    str.splitlines() also breaks on form feeds and U+2028, which would shift
+    every later line number and drop findings in diff mode.
+    """
+    return [line.removesuffix("\r") for line in text.split("\n")]
+
+
 def normalize(name: str, ecosystem: str) -> str:
     name = name.strip().lower()
     return re.sub(r"[-_.]+", "-", name) if ecosystem == "PyPI" else name
@@ -215,7 +224,7 @@ class _Locator:
     """
 
     def __init__(self, text: str):
-        self.lines = text.splitlines()
+        self.lines = _lines(text)
         self.used: set[tuple[str, str, int]] = set()
 
     def find(self, pattern: re.Pattern[str], start: int = 0, tag: str = "") -> int | None:
@@ -275,7 +284,7 @@ def _logical_lines(text: str) -> list[tuple[int, int, str]]:
     buf: list[str] = []
     start = 0
     lineno = 0
-    for lineno, raw in enumerate(text.splitlines(), start=1):
+    for lineno, raw in enumerate(_lines(text), start=1):
         if not buf:
             start = lineno
         if raw.endswith("\\") and not COMMENT_RE.match(raw.strip()):
@@ -639,7 +648,7 @@ def parse_npm_lock(text: str) -> list[Locked]:
         return []
     # One pass over the text: lockfiles run to tens of thousands of lines, so
     # each entry must not rescan the file to find its line.
-    lines = text.splitlines()
+    lines = _lines(text)
     key_lines: dict[str, list[int]] = {}
     for idx, line in enumerate(lines):
         m = LOCK_KEY_RE.match(line)
@@ -711,7 +720,7 @@ def parse_py_lock(text: str) -> list[Locked]:
             )
 
     in_source = False
-    for lineno, raw in enumerate(text.splitlines(), start=1):
+    for lineno, raw in enumerate(_lines(text), start=1):
         line = raw.strip()
         if line.startswith("["):
             if line == "[[package]]":

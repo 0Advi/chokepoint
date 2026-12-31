@@ -28,7 +28,7 @@ with literal `\n` sequences is accepted. `GET /healthz` should return
 | `CHOKEPOINT_APP_ID` | yes | The numeric App ID (not the client ID). |
 | `CHOKEPOINT_PRIVATE_KEY` or `CHOKEPOINT_PRIVATE_KEY_PATH` | yes | The App's private key, as text or as a file path. |
 | `CHOKEPOINT_WEBHOOK_SECRET` | yes | The webhook secret, at least 16 characters. The server refuses to start without it. |
-| `CHOKEPOINT_MAX_CONCURRENT_SCANS` | no | Scans that run at once (default 4, 1 to 64). Each scan holds at most 400 MB of file data, so size memory to match. |
+| `CHOKEPOINT_MAX_CONCURRENT_SCANS` | no | Scans that run at once (default 4, 1 to 64). Each scan holds at most 400 MB of fetched file data, plus up to 512 MB while unpacking one compressed model file, so allow about 1 GB per concurrent scan or lower this value. |
 | `CHOKEPOINT_MAX_QUEUED_PRS` | no | Pull requests that may be scanning or waiting at once (default 200). Beyond that the webhook answers 503 and the delivery can be redelivered from the App's settings. |
 
 Run **one server process** (the default `CMD`). Duplicate-delivery detection and
