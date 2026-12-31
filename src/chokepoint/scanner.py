@@ -2,16 +2,22 @@
 
 from __future__ import annotations
 
+import fnmatch
 import os
+import stat
 import time
+from collections.abc import Iterable, Iterator
 from dataclasses import dataclass, field
 
-from .config import Config
+from .config import DEFAULT_IGNORES, Config
 from .detectors import deps, models, secrets
 from .detectors.osv import OSVClient
-from .findings import Finding, Severity, sort_findings
+from .findings import Finding, Severity, dedupe, sort_findings
 
 TEXT_LIMIT = 2 * 1024 * 1024
+# Enough bytes to decide whether a file is a model candidate: the sniffing in
+# detectors/models.py looks at no more than the first 64 KiB.
+HEAD_BYTES = 64 * 1024
 SKIP_DIRS = {".git", "node_modules", ".venv", "venv", "__pycache__", ".mypy_cache", ".pytest_cache", ".tox"}
 
 
@@ -62,7 +68,8 @@ class Scanner:
             out += deps.scan(path, text, item.changed_lines, use_osv=self.config.osv, osv_client=self.osv_client)
         return [f for f in out if f.rule_id not in self.config.disabled_rules]
 
-    def scan(self, items: list[FileInput]) -> ScanResult:
+    def scan(self, items: Iterable[FileInput]) -> ScanResult:
+        """Scan files one at a time. `items` may be a generator, so only one file is held in memory."""
         start = time.perf_counter()
         findings: list[Finding] = []
         skipped: list[str] = []
@@ -72,33 +79,103 @@ class Scanner:
             if self.config.ignored(item.path):
                 skipped.append(item.path)
                 continue
+            if _too_large_for_text(item.path, item.data):
+                # Text checks would silently do nothing: report it rather than call it scanned.
+                skipped.append(item.path)
+                continue
             total += len(item.data)
             scanned += 1
             findings += self.scan_file(item)
-        unique = list({f.fingerprint + str(f.line): f for f in findings}.values())
         errors = list(self.osv_client.errors) if self.osv_client else []
-        return ScanResult(sort_findings(unique), scanned, total, time.perf_counter() - start, skipped, errors)
+        return ScanResult(sort_findings(dedupe(findings)), scanned, total, time.perf_counter() - start, skipped, errors)
 
     def scan_path(self, root: str, changed: dict[str, set[int] | None] | None = None) -> ScanResult:
-        items = []
-        skipped = []
-        for dirpath, dirnames, filenames in os.walk(root):
-            dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS]
-            for fname in filenames:
-                full = os.path.join(dirpath, fname)
-                rel = os.path.relpath(full, root).replace(os.sep, "/")
-                if changed is not None and rel not in changed:
-                    continue
-                try:
-                    if os.path.islink(full) or os.path.getsize(full) > self.config.max_file_bytes:
-                        skipped.append(rel)
-                        continue
-                    with open(full, "rb") as fh:
-                        data = fh.read()
-                except OSError:
-                    skipped.append(rel)
-                    continue
-                items.append(FileInput(rel, data, changed.get(rel) if changed is not None else None))
-        result = self.scan(items)
+        """Scan a directory tree (or one file) on disk.
+
+        Files are read lazily and one at a time. Symlinks, FIFOs, devices and
+        sockets are skipped, and a file that is neither a model candidate nor
+        small enough for the text checks is never read past its first 64 KiB.
+        """
+        skipped: list[str] = []
+        result = self.scan(self._iter_inputs(root, changed, skipped))
         result.skipped += skipped
         return result
+
+    # -- filesystem walking -------------------------------------------------
+
+    def _dir_ignored(self, rel_dir: str) -> bool:
+        # A pattern that ends in "*" and matches "dir/" matches everything below it.
+        patterns = (*DEFAULT_IGNORES, *self.config.ignore_paths)
+        return any(p.endswith("*") and fnmatch.fnmatch(rel_dir + "/", p) for p in patterns)
+
+    def _walk(self, root: str, skipped: list[str]) -> Iterator[tuple[str, str]]:
+        if os.path.isfile(root):
+            yield root, os.path.basename(root)
+            return
+
+        def on_error(exc: OSError) -> None:
+            skipped.append(os.path.relpath(exc.filename or root, root).replace(os.sep, "/"))
+
+        for dirpath, dirnames, filenames in os.walk(root, onerror=on_error):
+            rel_dir = os.path.relpath(dirpath, root).replace(os.sep, "/")
+            prefix = "" if rel_dir == "." else rel_dir + "/"
+            dirnames[:] = sorted(d for d in dirnames if d not in SKIP_DIRS and not self._dir_ignored(prefix + d))
+            for fname in sorted(filenames):
+                yield os.path.join(dirpath, fname), prefix + fname
+
+    def _iter_inputs(self, root: str, changed: dict[str, set[int] | None] | None, skipped: list[str]) -> Iterator[FileInput]:
+        for full, rel in self._walk(root, skipped):
+            if changed is not None and rel not in changed:
+                continue
+            if self.config.ignored(rel):
+                skipped.append(rel)
+                continue
+            data = self._read(full, rel)
+            if data is None:
+                skipped.append(rel)
+                continue
+            yield FileInput(rel, data, changed.get(rel) if changed is not None else None)
+
+    def _read(self, full: str, rel: str) -> bytes | None:
+        """Read a regular file without following symlinks; None if it should be skipped.
+
+        Skipped: symlinks, anything that is not a regular file, files over
+        ``max_file_bytes``, and text files over ``TEXT_LIMIT`` (which the text
+        checks could not scan anyway).
+        """
+        if os.path.islink(full):
+            return None
+        flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0) | getattr(os, "O_BINARY", 0)
+        try:
+            fd = os.open(full, flags)
+        except OSError:
+            return None
+        try:
+            st = os.fstat(fd)
+        except OSError:
+            os.close(fd)
+            return None
+        # O_NONBLOCK lets a FIFO open without hanging; fstat then rejects it.
+        if not stat.S_ISREG(st.st_mode) or st.st_size > self.config.max_file_bytes:
+            os.close(fd)
+            return None
+        limit = self.config.max_file_bytes
+        try:
+            with os.fdopen(fd, "rb") as fh:
+                head = fh.read(HEAD_BYTES)
+                if models.is_candidate(rel, head):
+                    rest = fh.read(limit - len(head) + 1)
+                    data = head + rest
+                    return None if len(data) > limit else data
+                if not _is_text(head):
+                    return head  # binary and not a model: nothing else to read
+                if st.st_size > TEXT_LIMIT:
+                    return None
+                rest = fh.read(TEXT_LIMIT - len(head) + 1)
+                return head + rest
+        except OSError:
+            return None
+
+
+def _too_large_for_text(path: str, data: bytes) -> bool:
+    return len(data) > TEXT_LIMIT and _is_text(data) and not models.is_candidate(path, data)

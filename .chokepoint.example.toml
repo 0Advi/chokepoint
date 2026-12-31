@@ -1,10 +1,14 @@
 # Copy to .chokepoint.toml at your repository root.
+#
+# `chokepoint scan --diff BASE` and the GitHub Action read this file from the base of the
+# pull request, not from the branch under review, so a pull request cannot
+# switch off its own scan. Changes to it take effect once they are merged.
 [chokepoint]
 # Fail the check run at or above this severity: critical, high, medium or low.
 fail_on = "high"
 # Look up pinned dependencies in OSV.dev (needs outbound HTTPS from the App host).
 osv = true
-# Glob patterns that are never scanned.
+# Glob patterns that are never scanned. "*" also matches "/", so "docs/*" covers all of docs/.
 ignore_paths = ["tests/fixtures/*", "docs/*"]
 # Rule ids to switch off entirely.
 disable_rules = ["dep.unpinned"]

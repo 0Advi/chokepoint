@@ -20,7 +20,11 @@ class Severity(IntEnum):
 
     @classmethod
     def parse(cls, value: str) -> "Severity":
-        return cls[value.upper()]
+        try:
+            return cls[str(value).strip().upper()]
+        except KeyError:
+            valid = ", ".join(s.label for s in sorted(cls, reverse=True))
+            raise ValueError(f"unknown severity {value!r}; expected one of: {valid}") from None
 
 
 class Category:
@@ -57,4 +61,18 @@ class Finding:
 
 
 def sort_findings(findings: list[Finding]) -> list[Finding]:
-    return sorted(findings, key=lambda f: (-f.severity, f.category, f.path, f.line or 0, f.rule_id))
+    return sorted(findings, key=lambda f: (-f.severity, f.category, f.path, f.line or 0, f.rule_id, f.message))
+
+
+def dedupe(findings: list[Finding]) -> list[Finding]:
+    """Drop repeats of the same finding at the same place, keeping the most severe copy.
+
+    Two findings are the same when their fingerprint and line match. Keeping
+    the most severe copy means a duplicate can never downgrade a result.
+    """
+    best: dict[tuple[str, int | None], Finding] = {}
+    for f in findings:
+        key = (f.fingerprint, f.line)
+        if key not in best or f.severity > best[key].severity:
+            best[key] = f
+    return list(best.values())
