@@ -1,14 +1,17 @@
 # GitHub App manifest: used by the one-click registration flow in docs/github-app-setup.md.
+# Permissions are the minimum the App uses. At run time each installation token is
+# narrowed further, to the one repository being scanned (see github/auth.py).
 name: Chokepoint
 url: https://github.com/0Advi/chokepoint
 description: Flags leaked secrets, risky dependencies and unsafe AI model files in pull requests.
 hook_attributes:
   url: https://YOUR-DEPLOYMENT.example/webhook
-public: false
+  active: true
+public: false            # install only on your own account; review before making it public
 default_events:
-  - pull_request
+  - pull_request         # the only event the server acts on; everything else is ignored
 default_permissions:
   checks: write          # create and complete the check run
-  contents: read         # read changed files at the PR head
-  pull_requests: write   # list PR files and post the one summary comment
-  metadata: read
+  contents: read         # read changed files at the PR head and .chokepoint.toml at the base
+  pull_requests: write   # list PR files, read the PR head, post and edit the one summary comment
+  metadata: read         # mandatory for every App
