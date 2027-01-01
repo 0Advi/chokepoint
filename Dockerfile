@@ -1,6 +1,6 @@
 # Webhook server image: built in one stage, run from a slim non-root stage.
 # For reproducible builds pin the base image by digest (python:3.12-slim@sha256:...).
-FROM python:3.12-slim AS build
+FROM python:3.15-slim AS build
 ENV PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1
 WORKDIR /src
 COPY pyproject.toml README.md LICENSE ./
@@ -8,7 +8,7 @@ COPY src ./src
 # Install into a separate prefix so build tooling never reaches the runtime image.
 RUN pip install --prefix=/install ".[app]"
 
-FROM python:3.12-slim
+FROM python:3.15-slim
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 RUN groupadd --system --gid 10001 chokepoint \
  && useradd --system --uid 10001 --gid 10001 --no-create-home --shell /usr/sbin/nologin chokepoint
